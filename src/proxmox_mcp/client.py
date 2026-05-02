@@ -82,7 +82,7 @@ class ProxmoxClient:
         return vms
 
     def list_lxc(self, node: Optional[str] = None, status: Optional[str] = None, search: Optional[str] = None) -> List[Dict[str, Any]]:
-        lxcs = self._api.cluster.resources.get(type="lxc")
+        lxcs = [r for r in self._api.cluster.resources.get(type="vm") if r.get("type") == "lxc"]
         if node:
             lxcs = [c for c in lxcs if c.get("node") == node]
         if status:
@@ -114,7 +114,7 @@ class ProxmoxClient:
         return int(vm["vmid"]), str(vm["node"]), vm
 
     def resolve_lxc(self, vmid: Optional[int] = None, name: Optional[str] = None, node: Optional[str] = None) -> Tuple[int, str, Dict[str, Any]]:
-        resources = self._api.cluster.resources.get(type="lxc")
+        resources = [r for r in self._api.cluster.resources.get(type="vm") if r.get("type") == "lxc"]
         candidates: List[Dict[str, Any]] = []
         if vmid is not None:
             candidates = [r for r in resources if r.get("vmid") == vmid]
